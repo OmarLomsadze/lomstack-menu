@@ -1,0 +1,43 @@
+name: menu
+
+services:
+  api:
+    extends: { file: deploy/compose.base.yml, service: dotnet }
+    image: ghcr.io/omarlomsadze/menu-api:${TAG:?set TAG}
+    container_name: menu-api
+    environment:
+      ConnectionStrings__Menu: Host=postgres;Database=menu;Username=menu;Password=${MENU_DB_PASSWORD:?};Maximum Pool Size=10
+      Model__AccountId: ${CF_ACCOUNT_ID:-}
+      Admin__Token: ${ADMIN_TOKEN:?}
+      PublicBaseUrl: https://lomstack.com/menu
+      Usage__DailyExtractions: ${DAILY_MENUS:-25}
+      Usage__DailyNeurons: ${DAILY_NEURONS:-9000}
+    networks: [lomstack]
+
+  worker:
+    extends: { file: deploy/compose.base.yml, service: worker }
+    image: ghcr.io/omarlomsadze/menu-worker:${TAG:?set TAG}
+    container_name: menu-worker
+    environment:
+      ConnectionStrings__Menu: Host=postgres;Database=menu;Username=menu;Password=${MENU_DB_PASSWORD:?};Maximum Pool Size=4
+      ConnectionStrings__JobsLock: Host=postgres;Database=jobs_lock;Username=menu;Password=${MENU_DB_PASSWORD:?};Maximum Pool Size=2
+      Model__AccountId: ${CF_ACCOUNT_ID:-}
+      Model__ApiToken: ${CF_API_TOKEN:-}
+      Usage__DailyExtractions: ${DAILY_MENUS:-25}
+      Usage__DailyNeurons: ${DAILY_NEURONS:-9000}
+    networks: [lomstack]
+
+  web:
+    extends: { file: deploy/compose.base.yml, service: static }
+    image: ghcr.io/omarlomsadze/menu-web:${TAG:?set TAG}
+    read_only: false
+    volumes:
+      - menu-web:/out
+
+networks:
+  lomstack:
+    external: true
+
+volumes:
+  menu-web:
+    external: true

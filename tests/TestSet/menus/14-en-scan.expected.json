@@ -1,0 +1,36 @@
+{
+  "name": "Tea Room Example",
+  "language": "en",
+  "sections": [
+    {
+      "title": "Tea",
+      "items": [
+        {
+          "name": "Georgian black tea",
+          "price": 6
+        },
+        {
+          "name": "Mint tea",
+          "price": 6
+        },
+        {
+          "name": "Thyme tea",
+          "price": 7
+        }
+      ]
+    },
+    {
+      "title": "Cakes",
+      "items": [
+        {
+          "name": "Apple pie",
+          "price": 8
+        },
+        {
+          "name": "Cheesecake",
+          "price": 11
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Local development passwords used only by compose.yml"
+regexTarget = "line"
+regexes = ['''menu_local''', '''postgres_local''']

@@ -1,0 +1,36 @@
+{
+  "name": "Harbour Snack Demo",
+  "language": "en",
+  "sections": [
+    {
+      "title": "Snacks",
+      "items": [
+        {
+          "name": "Fish and chips",
+          "price": 21
+        },
+        {
+          "name": "Calamari rings",
+          "price": 17
+        },
+        {
+          "name": "Onion rings",
+          "price": 9
+        }
+      ]
+    },
+    {
+      "title": "Sweet",
+      "items": [
+        {
+          "name": "Ice cream",
+          "price": 6
+        },
+        {
+          "name": "Waffle",
+          "price": 8
+        }
+      ]
+    }
+  ]
+}

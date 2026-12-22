@@ -1,0 +1,36 @@
+{
+  "name": "Juice Bar Example",
+  "language": "en",
+  "sections": [
+    {
+      "title": "Fresh",
+      "items": [
+        {
+          "name": "Orange juice",
+          "price": 9
+        },
+        {
+          "name": "Carrot and apple",
+          "price": 9
+        },
+        {
+          "name": "Pomegranate juice",
+          "price": 12
+        }
+      ]
+    },
+    {
+      "title": "Smoothies",
+      "items": [
+        {
+          "name": "Banana smoothie",
+          "price": 11
+        },
+        {
+          "name": "Berry smoothie",
+          "price": 12
+        }
+      ]
+    }
+  ]
+}

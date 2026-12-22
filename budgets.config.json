@@ -1,0 +1,19 @@
+{
+  "base": "http://localhost:8082/menu",
+  "pages": [
+    "/",
+    "/sample",
+    "/how-it-works",
+    "/privacy",
+    "/report/sample-cafe",
+    "/m/sample-cafe",
+    "/m/sadili-demo"
+  ],
+  "api": [
+    "/health",
+    "/api/usage",
+    "/api/sample",
+    "/m/sample-cafe"
+  ],
+  "setup": []
+}

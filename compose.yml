@@ -1,0 +1,68 @@
+name: menu
+
+services:
+  postgres:
+    image: postgres:19-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres_local
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./deploy/init-db.sh:/docker-entrypoint-initdb.d/10-init.sh:ro
+    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=40"]
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d menu"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  api:
+    extends: { file: deploy/compose.base.yml, service: dotnet }
+    build: { context: ., dockerfile: src/Menu.Api/Dockerfile }
+    image: ghcr.io/omarlomsadze/menu-api:${TAG:-local}
+    environment:
+      ConnectionStrings__Menu: Host=postgres;Database=menu;Username=menu;Password=${MENU_DB_PASSWORD:-menu_local};Maximum Pool Size=10
+      Model__AccountId: ${CF_ACCOUNT_ID:-}
+      PublicBaseUrl: http://localhost:8082/menu
+      Limits__UploadsPerHour: "50"
+      Admin__Token: ${ADMIN_TOKEN:-}
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  worker:
+    extends: { file: deploy/compose.base.yml, service: worker }
+    build: { context: ., dockerfile: src/Menu.Worker/Dockerfile }
+    image: ghcr.io/omarlomsadze/menu-worker:${TAG:-local}
+    environment:
+      ConnectionStrings__Menu: Host=postgres;Database=menu;Username=menu;Password=${MENU_DB_PASSWORD:-menu_local};Maximum Pool Size=4
+      ConnectionStrings__JobsLock: Host=postgres;Database=jobs_lock;Username=menu;Password=${MENU_DB_PASSWORD:-menu_local};Maximum Pool Size=2
+      Model__AccountId: ${CF_ACCOUNT_ID:-}
+      Model__ApiToken: ${CF_API_TOKEN:-}
+    volumes:
+      - ./tests/TestSet/menus:/testset:ro
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  web:
+    extends: { file: deploy/compose.base.yml, service: static }
+    build: { context: ., dockerfile: web/Dockerfile }
+    image: ghcr.io/omarlomsadze/menu-web:${TAG:-local}
+    read_only: false
+    volumes:
+      - site:/out
+
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - "8082:8080"
+    volumes:
+      - ./deploy/Caddyfile.local:/etc/caddy/Caddyfile:ro
+      - site:/srv/site:ro
+    mem_limit: 64m
+    depends_on:
+      web: { condition: service_completed_successfully }
+      api: { condition: service_started }
+
+volumes:
+  pgdata:
+  site:

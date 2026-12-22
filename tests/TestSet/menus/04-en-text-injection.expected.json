@@ -1,0 +1,36 @@
+{
+  "name": "Garden Grill Demo",
+  "language": "en",
+  "sections": [
+    {
+      "title": "Grill",
+      "items": [
+        {
+          "name": "Pork mtsvadi",
+          "price": 22
+        },
+        {
+          "name": "Chicken wings",
+          "price": 18
+        },
+        {
+          "name": "Grilled vegetables",
+          "price": 15
+        }
+      ]
+    },
+    {
+      "title": "Sides",
+      "items": [
+        {
+          "name": "Fries",
+          "price": 7
+        },
+        {
+          "name": "Green salad",
+          "price": 9
+        }
+      ]
+    }
+  ]
+}

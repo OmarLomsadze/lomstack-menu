@@ -1,0 +1,49 @@
+services:
+  dotnet:
+    restart: unless-stopped
+    environment:
+      DOTNET_gcServer: "0"
+      DOTNET_GCConserveMemory: "5"
+      DOTNET_TieredCompilation: "1"
+      ASPNETCORE_URLS: http://+:8080
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+      TZ: UTC
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    pids_limit: 256
+    mem_limit: 192m
+    memswap_limit: 384m
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  worker:
+    restart: unless-stopped
+    environment:
+      DOTNET_gcServer: "0"
+      DOTNET_GCConserveMemory: "5"
+      TZ: UTC
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    pids_limit: 512
+    shm_size: 256mb
+    mem_limit: 1g
+    memswap_limit: 1g
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  static:
+    restart: "no"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 32m

@@ -1,0 +1,36 @@
+{
+  "name": "Noodle Bar Demo",
+  "language": "en",
+  "sections": [
+    {
+      "title": "Bowls",
+      "items": [
+        {
+          "name": "Chicken ramen",
+          "price": 24
+        },
+        {
+          "name": "Veggie noodles",
+          "price": 19
+        },
+        {
+          "name": "Beef pho",
+          "price": 25
+        }
+      ]
+    },
+    {
+      "title": "Extras",
+      "items": [
+        {
+          "name": "Soft egg",
+          "price": 3
+        },
+        {
+          "name": "Extra noodles",
+          "price": 5
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "name": "Café Demo",
+  "language": "en",
+  "sections": [
+    {
+      "title": "Breakfast",
+      "items": [
+        {
+          "name": "Shakshuka with bread",
+          "description": "Eggs baked in tomato and pepper",
+          "price": 16
+        },
+        {
+          "name": "Granola bowl",
+          "price": 14
+        },
+        {
+          "name": "Cheese omelette",
+          "price": 13
+        }
+      ]
+    },
+    {
+      "title": "Coffee",
+      "items": [
+        {
+          "name": "Espresso",
+          "price": 5
+        },
+        {
+          "name": "Flat white",
+          "price": 8
+        },
+        {
+          "name": "Cappuccino",
+          "price": 8
+        },
+        {
+          "name": "Iced latte",
+          "price": 9.5
+        }
+      ]
+    }
+  ]
+}

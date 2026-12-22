@@ -1,0 +1,36 @@
+{
+  "name": "Street Food Demo",
+  "language": "en",
+  "sections": [
+    {
+      "title": "Wraps",
+      "items": [
+        {
+          "name": "Shawarma",
+          "price": 11
+        },
+        {
+          "name": "Falafel wrap",
+          "price": 10
+        },
+        {
+          "name": "Chicken wrap",
+          "price": 11
+        }
+      ]
+    },
+    {
+      "title": "Drinks",
+      "items": [
+        {
+          "name": "Cola",
+          "price": 4
+        },
+        {
+          "name": "Ayran",
+          "price": 4
+        }
+      ]
+    }
+  ]
+}

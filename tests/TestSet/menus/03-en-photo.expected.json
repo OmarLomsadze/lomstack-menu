@@ -1,0 +1,55 @@
+{
+  "name": "Bistro Example",
+  "language": "en",
+  "sections": [
+    {
+      "title": "Starters",
+      "items": [
+        {
+          "name": "Tomato soup",
+          "price": 12
+        },
+        {
+          "name": "Caesar salad",
+          "description": "Romaine, croutons, parmesan",
+          "price": 18
+        },
+        {
+          "name": "Hummus plate",
+          "price": 14
+        }
+      ]
+    },
+    {
+      "title": "Mains",
+      "items": [
+        {
+          "name": "Grilled chicken",
+          "price": 26
+        },
+        {
+          "name": "Beef burger",
+          "description": "With fries",
+          "price": 24
+        },
+        {
+          "name": "Mushroom risotto",
+          "price": 22
+        }
+      ]
+    },
+    {
+      "title": "Drinks",
+      "items": [
+        {
+          "name": "Lemonade",
+          "price": 7
+        },
+        {
+          "name": "Mineral water",
+          "price": 4
+        }
+      ]
+    }
+  ]
+}

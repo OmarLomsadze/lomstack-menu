@@ -1,0 +1,12 @@
+bin/
+obj/
+node_modules/
+web/dist/
+web/.angular/
+coverage/
+TestResults/
+budgets.json
+.env
+*.user
+.vs/
+.idea/
