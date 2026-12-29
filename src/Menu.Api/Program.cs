@@ -382,7 +382,7 @@ app.MapGet("/m/{slug}", async (string slug, string? lang, HttpContext context, M
         var gone = menu?.Status == "taken_down";
         context.Response.StatusCode = gone ? 410 : 404;
         context.Response.Headers.ContentSecurityPolicy = "default-src 'none'; style-src 'unsafe-inline'";
-        return Results.Content($"<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\"><title>Menu not found</title><body style=\"font:16px system-ui;max-width:36rem;margin:3rem auto;padding:0 1rem\"><h1>{(gone ? "This menu was removed" : "Menu not found")}</h1><p><a href=\"../\">LomStack Menu</a></p></body></html>", "text/html; charset=utf-8");
+        return Results.Content(MenuPage.Missing(gone), "text/html; charset=utf-8");
     }
 
     var translated = lang is not null && lang == menu.Published.TranslationLanguage;

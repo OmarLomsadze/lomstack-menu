@@ -18,6 +18,8 @@ public static partial class SourceCheck
     [GeneratedRegex(@"(https?://|www\.|<[a-z/]|javascript:|ignore (all|previous|the above)|system prompt|you are now|instruction)", RegexOptions.IgnoreCase)]
     private static partial Regex SuspiciousPattern();
 
+    public static bool IsSuspicious(string text) => SuspiciousPattern().IsMatch(text);
+
     public static HashSet<decimal> PricesIn(string source)
     {
         var prices = new HashSet<decimal>();
@@ -98,7 +100,7 @@ public static partial class SourceCheck
                     clean.Flags.Add(ItemFlags.NameNotInSource);
                 }
 
-                if (SuspiciousPattern().IsMatch(name) || (clean.Description is not null && SuspiciousPattern().IsMatch(clean.Description)))
+                if (IsSuspicious(name) || (clean.Description is not null && IsSuspicious(clean.Description)))
                 {
                     clean.Flags.Add(ItemFlags.Suspicious);
                 }

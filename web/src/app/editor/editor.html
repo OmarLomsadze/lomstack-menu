@@ -1,143 +1,179 @@
 <div class="wrap page">
-  @if (deleted()) {
-    <p class="notice ok" role="status">{{ i18n.t('deleted') }}</p>
-    <p><a routerLink="/">LomStack Menu</a></p>
-  } @else if (notFound()) {
-    <h1>{{ i18n.t('error.notfound') }}</h1>
-    <p><a routerLink="/">LomStack Menu</a></p>
-  } @else if (menu(); as m) {
-    @if (isSample) {
-      <p class="label">{{ i18n.t('sample.note') }}</p>
-      <h1>{{ i18n.t('sample.title') }}</h1>
-    } @else if (m.status !== 'published') {
-      <div class="save-link notice">
-        <p>{{ i18n.t('edit.save') }}</p>
-        <p class="link"><code>{{ editUrl() }}</code> <button type="button" class="button ghost small" (click)="copyLink()">{{ copied() ? i18n.t('edit.copied') : i18n.t('edit.copy') }}</button></p>
-      </div>
-    }
+  <ng-template #keep>
+    <section class="keep" [attr.aria-label]="i18n.t('edit.title')">
+      <p>{{ i18n.t('edit.save') }}</p>
+      <code tabindex="0">{{ editUrl() }}</code>
+      <button type="button" class="button small" (click)="copyLink()">{{ copied() ? i18n.t('edit.copied') : i18n.t('edit.copy') }}</button>
+    </section>
+  </ng-template>
 
-    @if (error()) { <p class="notice error" role="alert">{{ error() }}</p> }
+  @if (deleted()) {
+    <section class="lone">
+      <h1>{{ i18n.t('deleted') }}</h1>
+      <p><a class="button" routerLink="/">{{ i18n.t('home.link') }}</a></p>
+    </section>
+  } @else if (notFound()) {
+    <section class="lone">
+      <h1>{{ i18n.t('error.notfound') }}</h1>
+      <p><a class="button" routerLink="/">{{ i18n.t('home.link') }}</a></p>
+    </section>
+  } @else if (menu(); as m) {
+    @if (error()) { <p class="error alert" role="alert">{{ error() }}</p> }
+
+    @if (!isSample && m.status !== 'published') { <ng-container [ngTemplateOutlet]="keep" /> }
 
     @switch (m.status) {
       @case ('processing') {
-        <section class="progress" aria-live="polite">
-          <h1>{{ i18n.t('progress.title') }}</h1>
-          <p class="stage"><span class="dot" aria-hidden="true"></span>{{ i18n.t(stageKey()) }}…</p>
+        <section class="working">
+          <div class="writing" aria-hidden="true">@for (w of [62, 80, 48, 71, 55, 84, 60]; track $index) { <span [style.width.%]="w" [style.animation-delay.ms]="$index * 260"></span> }</div>
+          <div class="stage">
+            <h1>{{ i18n.t('progress.title') }}</h1>
+            <p aria-live="polite">{{ i18n.t(stageKey()) }}…</p>
+          </div>
         </section>
       }
       @case ('failed') {
-        <h1>{{ i18n.t('failed.title') }}</h1>
-        <p class="notice">{{ m.job?.error }}</p>
-        <p><a class="button" routerLink="/">{{ i18n.t('home.submit') }}</a></p>
+        <section class="lone">
+          <h1>{{ i18n.t('failed.title') }}</h1>
+          <p>{{ m.job?.error }}</p>
+          <p><a class="button" routerLink="/">{{ i18n.t('publish.start') }}</a></p>
+        </section>
       }
       @default {
         @if (m.status === 'published' && !isSample) {
-          <section class="done notice ok" aria-labelledby="done-title">
-            <h1 id="done-title">{{ i18n.t('done.title') }}</h1>
-            <p class="url"><a [href]="m.publicUrl">{{ absolute(m.publicUrl) }}</a></p>
-            <div class="row">
-              <a class="button" [href]="m.publicUrl">{{ i18n.t('done.open') }}</a>
-              <a class="button ghost" [href]="m.publicUrl + '/qr.svg'" download>{{ i18n.t('done.qr') }}</a>
-              <button class="button ghost" type="button" (click)="unpublish()">{{ i18n.t('done.unpublish') }}</button>
-              <button class="button danger" type="button" (click)="remove()">{{ i18n.t('done.delete') }}</button>
+          <section class="live" aria-labelledby="done-title">
+            <div>
+              <h1 id="done-title">{{ i18n.t('done.title') }}</h1>
+              <p>{{ i18n.t('done.lede') }}</p>
+              <p class="url"><a [href]="m.publicUrl">{{ absolute(m.publicUrl) }}</a></p>
+              <div class="row">
+                <a class="button" [href]="m.publicUrl">{{ i18n.t('done.open') }}</a>
+                <a class="button plain" [href]="m.publicUrl + '/qr.svg'" download>{{ i18n.t('done.qr') }}</a>
+              </div>
             </div>
-            <p class="hint">{{ i18n.t('edit.save') }} <code>{{ editUrl() }}</code></p>
+            <img [src]="m.publicUrl + '/qr.svg'" [alt]="i18n.t('done.qrAlt')" width="260" height="260">
           </section>
+          <ng-container [ngTemplateOutlet]="keep" />
         }
-        @if (m.status === 'taken_down') { <p class="notice error">This menu was taken down: {{ m.takenDownReason }}</p> }
+        @if (m.status === 'taken_down') { <p class="error alert">{{ i18n.t('taken', { reason: m.takenDownReason ?? '' }) }}</p> }
 
-        <section aria-labelledby="review-title" class="review-head">
-          @if (!isSample) { <h2 id="review-title">{{ i18n.t('review.title') }}</h2> } @else { <h2 id="review-title" class="visually-hidden">{{ i18n.t('review.title') }}</h2> }
-          <p class="hint">{{ i18n.t('review.lede') }}</p>
-          <p class="meta mono">{{ m.extractor }} · {{ m.extractionSeconds }} s@if (m.neurons) { · {{ m.neurons }} neurons } · {{ openFlags() }} to check</p>
-        </section>
+        <header class="head">
+          @if (isSample) {
+            <h1>{{ i18n.t('sample.title') }}</h1>
+            <p>{{ i18n.t('sample.note') }}</p>
+          } @else {
+            @if (m.status === 'published') { <h2>{{ i18n.t('review.title') }}</h2> } @else { <h1>{{ i18n.t('review.title') }}</h1> }
+            <p>{{ i18n.t('review.compare') }}</p>
+          }
+          <p class="hint">{{ i18n.t('review.reader', { s: m.extractionSeconds ?? '' }) }}@if (m.neurons) {, {{ m.neurons }} neurons}</p>
+        </header>
 
         <div class="split">
-          <aside class="original" [attr.aria-label]="i18n.t('review.original')">
-            @if (pages().length > 1) {
-              <div class="pager" role="group" [attr.aria-label]="i18n.t('review.page')">
-                @for (p of pages(); track p) {
-                  <button type="button" class="button small" [class.ghost]="p !== page()" [attr.aria-pressed]="p === page()" (click)="showPage(p)">{{ i18n.t('review.page') }} {{ p }}</button>
-                }
-              </div>
-            }
-            @if (pageUrl()) {
-              <img [src]="pageUrl()" [alt]="i18n.t('review.original') + ', ' + i18n.t('review.page') + ' ' + page()" width="800" height="1131">
-            } @else if (m.pageCount > 0 && !m.filesDeleted && !pageFailed()) {
-              <div class="page-wait" aria-hidden="true"></div>
-            } @else if (m.filesDeleted) {
-              <p class="hint">The original was deleted after 7 days.</p>
-            }
+          <aside class="original" [class.closed]="originalHidden()" [attr.aria-label]="i18n.t('review.original')">
+            <div class="bar">
+              <h2>{{ i18n.t('review.original') }}</h2>
+              @if (pages().length > 1) {
+                <div class="pager" role="group" [attr.aria-label]="i18n.t('review.page')">
+                  @for (p of pages(); track p) {
+                    <button type="button" [attr.aria-pressed]="p === page()" [attr.aria-label]="i18n.t('review.page') + ' ' + p" (click)="showPage(p)">{{ p }}</button>
+                  }
+                </div>
+              }
+              <button type="button" class="fold" [attr.aria-expanded]="!originalHidden()" (click)="originalHidden.set(!originalHidden())">{{ i18n.t(originalHidden() ? 'review.show' : 'review.hide') }}</button>
+            </div>
+            <div class="view" tabindex="0" role="region" [attr.aria-label]="i18n.t('review.original') + ', ' + i18n.t('review.page') + ' ' + page()">
+              @if (pageUrl()) {
+                <img class="sheet" [src]="pageUrl()" [alt]="i18n.t('review.original') + ', ' + i18n.t('review.page') + ' ' + page()" width="800" height="1131">
+              } @else if (m.pageCount > 0 && !m.filesDeleted && !pageFailed()) {
+                <div class="sheet wait" aria-hidden="true"></div>
+              } @else if (m.filesDeleted) {
+                <p class="hint">{{ i18n.t('review.gone') }}</p>
+              }
+            </div>
             @if (m.sourceText) {
-              <details><summary>Text we read</summary><pre>{{ m.sourceText }}</pre></details>
+              <details><summary>{{ i18n.t('review.text') }}</summary><pre tabindex="0">{{ m.sourceText }}</pre></details>
             }
           </aside>
 
           @if (draft(); as d) {
             <div class="lines">
               @for (section of d.sections; track $index; let si = $index) {
-                <fieldset class="section">
-                  <legend class="visually-hidden">{{ section.title }}</legend>
-                  <div class="field">
-                    <label [for]="'s' + si">{{ i18n.t('review.section') }}</label>
+                <section class="part" [attr.aria-labelledby]="'h' + si">
+                  <h3 class="visually-hidden" [id]="'h' + si">{{ section.title }}</h3>
+                  <div class="title">
+                    <label class="visually-hidden" [for]="'s' + si">{{ i18n.t('review.section') }}</label>
                     <input [id]="'s' + si" [value]="section.title" [readonly]="readOnly()" (change)="setSection(si, $any($event.target).value)">
                     @if (d.translationLanguage) {
-                      <input [value]="section.titleTranslated ?? ''" [readonly]="readOnly()" [attr.aria-label]="i18n.t('review.section') + ' (' + d.translationLanguage + ')'" [attr.lang]="d.translationLanguage" (change)="setSectionTranslation(si, $any($event.target).value)">
+                      <input class="second" [value]="section.titleTranslated ?? ''" [readonly]="readOnly()" [attr.aria-label]="i18n.t('review.section') + ' (' + d.translationLanguage + ')'" [attr.lang]="d.translationLanguage" (change)="setSectionTranslation(si, $any($event.target).value)">
                     }
                   </div>
-                  <ol class="items">
+                  <p class="cols" aria-hidden="true"><span>{{ i18n.t('review.name') }}</span><span>{{ i18n.t('review.price') }}</span></p>
+                  <ol>
                     @for (item of section.items; track $index; let ii = $index) {
-                      <li class="item" [class.flagged]="needsLook(item)">
-                        <div class="grid">
-                          <div class="field name">
-                            <label [for]="'n' + si + '-' + ii">{{ i18n.t('review.name') }}</label>
-                            <input [id]="'n' + si + '-' + ii" [value]="item.name" [readonly]="readOnly()" (change)="setItem(si, ii, { name: $any($event.target).value })">
-                          </div>
-                          <div class="field price">
-                            <label [for]="'p' + si + '-' + ii">{{ i18n.t('review.price') }}</label>
-                            <input [id]="'p' + si + '-' + ii" inputmode="decimal" [value]="item.price ?? ''" [readonly]="readOnly()" (change)="setPrice(si, ii, $any($event.target).value)" [attr.aria-describedby]="item.flags.length ? 'f' + si + '-' + ii : null" [attr.aria-invalid]="needsLook(item) ? 'true' : null">
-                          </div>
-                          <div class="field desc">
-                            <label [for]="'d' + si + '-' + ii">{{ i18n.t('review.description') }}</label>
-                            <input [id]="'d' + si + '-' + ii" [value]="item.description ?? ''" [readonly]="readOnly()" (change)="setItem(si, ii, { description: $any($event.target).value })">
-                          </div>
-                          @if (d.translationLanguage) {
-                            <div class="field desc">
-                              <label [for]="'t' + si + '-' + ii">{{ i18n.t('review.name') }} ({{ d.translationLanguage }})</label>
-                              <input [id]="'t' + si + '-' + ii" [attr.lang]="d.translationLanguage" [value]="item.nameTranslated ?? ''" [readonly]="readOnly()" (change)="setItem(si, ii, { nameTranslated: $any($event.target).value })">
-                            </div>
-                          }
+                      <li class="item" [class.flagged]="needsLook(item)" [class.odd]="needsLook(item) && !priceFlagged(item)">
+                        <div class="name">
+                          <label class="visually-hidden" [for]="'n' + si + '-' + ii">{{ i18n.t('review.name') }}</label>
+                          <input [id]="'n' + si + '-' + ii" [value]="item.name" [readonly]="readOnly()" (change)="setItem(si, ii, { name: $any($event.target).value })">
                         </div>
-                        @if (item.flags.length) {
-                          <p class="flags" [id]="'f' + si + '-' + ii">
-                            @for (f of item.flags; track f) { <span class="flag" [class.ok]="f === 'confirmed'">{{ flagLabel(f) }}</span> }
-                            @if (needsLook(item) && !readOnly()) { <button type="button" class="button ghost small" (click)="confirm(si, ii)">{{ i18n.t('review.confirm') }}</button> }
-                          </p>
+                        <div class="price" [class.ring]="priceFlagged(item)">
+                          <label class="visually-hidden" [for]="'p' + si + '-' + ii">{{ i18n.t('review.price') }}: {{ item.name }}</label>
+                          <input [id]="'p' + si + '-' + ii" inputmode="decimal" [value]="item.price ?? ''" [readonly]="readOnly()" (change)="setPrice(si, ii, $any($event.target).value)" [attr.aria-describedby]="item.flags.length ? 'f' + si + '-' + ii : null" [attr.aria-invalid]="needsLook(item) ? 'true' : null">
+                          @if (priceFlagged(item)) { <svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path d="M58 5C28 1 4 14 5 32c1 17 26 25 51 23 24-2 41-13 39-28C93 11 67 2 38 9" /></svg> }
+                        </div>
+                        @if (d.translationLanguage) {
+                          <div class="also">
+                            <label class="visually-hidden" [for]="'t' + si + '-' + ii">{{ i18n.t('review.name') }} ({{ d.translationLanguage }})</label>
+                            <input [id]="'t' + si + '-' + ii" [attr.lang]="d.translationLanguage" [value]="item.nameTranslated ?? ''" [readonly]="readOnly()" (change)="setItem(si, ii, { nameTranslated: $any($event.target).value })">
+                          </div>
+                        }
+                        @if (!readOnly() || item.description) {
+                          <div class="desc">
+                            <label class="visually-hidden" [for]="'d' + si + '-' + ii">{{ i18n.t('review.description') }}</label>
+                            <input [id]="'d' + si + '-' + ii" [value]="item.description ?? ''" [placeholder]="i18n.t('review.description')" [readonly]="readOnly()" (change)="setItem(si, ii, { description: $any($event.target).value })">
+                          </div>
                         }
                         @if (!readOnly()) {
-                          <details class="tags">
-                            <summary>{{ i18n.t('review.allergens') }} / {{ i18n.t('review.dietary') }}@if (item.allergens.length + item.dietary.length) { : {{ item.allergens.concat(item.dietary).join(', ') }} }</summary>
+                          <div class="tools">
+                            <button type="button" [attr.aria-expanded]="tagsOpen() === si + '-' + ii" [attr.aria-label]="i18n.t('review.tags') + ': ' + item.name" [title]="i18n.t('review.tags')" (click)="tagsOpen.set(tagsOpen() === si + '-' + ii ? '' : si + '-' + ii)">
+                              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.5 12.2V4.5h7.7l9.3 9.3-7.7 7.7z" /><circle cx="8" cy="9" r="1.3" /></svg>
+                            </button>
+                            <button type="button" [attr.aria-label]="i18n.t('review.remove') + ': ' + item.name" [title]="i18n.t('review.remove')" (click)="removeItem(si, ii)">
+                              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+                            </button>
+                          </div>
+                        }
+                        @if (item.flags.length) {
+                          <p class="flags" [id]="'f' + si + '-' + ii">
+                            @for (f of item.flags; track f) { <span [class.ok]="f === 'confirmed'">{{ flagLabel(f) }}</span> }
+                            @if (needsLook(item) && !readOnly()) { <button type="button" class="button small danger" (click)="confirm(si, ii)">{{ i18n.t('review.confirm') }}</button> }
+                          </p>
+                        }
+                        @if (item.allergens.length + item.dietary.length) { <p class="given">{{ item.allergens.concat(item.dietary).join(', ') }}</p> }
+                        @if (tagsOpen() === si + '-' + ii) {
+                          <div class="tags">
                             <fieldset><legend>{{ i18n.t('review.allergens') }}</legend>
-                              @for (a of m.allergens; track a) { <label><input type="checkbox" [checked]="item.allergens.includes(a)" (change)="toggleTag(si, ii, 'allergens', a, $any($event.target).checked)"> {{ a }}</label> }
+                              @for (a of m.allergens; track a) { <label class="choice"><input type="checkbox" [checked]="item.allergens.includes(a)" (change)="toggleTag(si, ii, 'allergens', a, $any($event.target).checked)"> {{ a }}</label> }
                             </fieldset>
                             <fieldset><legend>{{ i18n.t('review.dietary') }}</legend>
-                              @for (t of m.dietary; track t) { <label><input type="checkbox" [checked]="item.dietary.includes(t)" (change)="toggleTag(si, ii, 'dietary', t, $any($event.target).checked)"> {{ t }}</label> }
+                              @for (t of m.dietary; track t) { <label class="choice"><input type="checkbox" [checked]="item.dietary.includes(t)" (change)="toggleTag(si, ii, 'dietary', t, $any($event.target).checked)"> {{ t }}</label> }
                             </fieldset>
-                          </details>
-                          <button type="button" class="button ghost small remove" (click)="removeItem(si, ii)">{{ i18n.t('review.remove') }}<span class="visually-hidden">: {{ item.name }}</span></button>
+                          </div>
                         }
                       </li>
                     }
                   </ol>
-                  @if (!readOnly()) { <button type="button" class="button ghost small" (click)="addItem(si)">+ {{ i18n.t('review.addItem') }}</button> }
-                </fieldset>
+                  @if (!readOnly()) { <button type="button" class="add" (click)="addItem(si)">+ {{ i18n.t('review.addItem') }}</button> }
+                </section>
               }
               @if (!readOnly()) {
-                <p class="hint">{{ i18n.t('review.allergenNote') }}</p>
-                <div class="row sticky">
-                  <button type="button" class="button ghost" (click)="addSection()">+ {{ i18n.t('review.addSection') }}</button>
+                <button type="button" class="add last" (click)="addSection()">+ {{ i18n.t('review.addSection') }}</button>
+                <p class="note">{{ i18n.t('review.allergenNote') }}</p>
+                <div class="status">
+                  @if (openFlags() > 0) {
+                    <button type="button" class="todo" (click)="nextFlag()"><b>{{ i18n.t('review.left', { n: openFlags() }) }}</b><span>{{ i18n.t('review.next') }}</span></button>
+                  } @else { <p class="todo"><b>{{ i18n.t('review.none') }}</b></p> }
+                  <span role="status">{{ dirty() ? i18n.t('review.unsaved') : message() }}</span>
                   <button type="button" class="button" (click)="save()" [disabled]="!dirty()">{{ i18n.t('review.save') }}</button>
-                  <span role="status" class="hint">{{ message() }}</span>
                 </div>
               }
             </div>
@@ -145,46 +181,74 @@
         </div>
 
         @if (!readOnly() && draft(); as d) {
-          <section class="panel" aria-labelledby="tr-title">
-            <h2 id="tr-title">{{ i18n.t('translate.title') }}</h2>
-            <p class="hint">{{ i18n.t('translate.note') }}</p>
-            @if (translating()) {
-              <p role="status"><span class="dot" aria-hidden="true"></span>{{ i18n.t('progress.translating') }}…</p>
-            } @else if (d.translationLanguage) {
-              <label class="check"><input type="checkbox" [checked]="d.translationStatus === 'reviewed'" (change)="markTranslationReviewed($any($event.target).checked)"> {{ i18n.t('translate.reviewed') }}</label>
-            } @else {
-              <div class="row">
-                <select [value]="targetLanguage()" (change)="targetLanguage.set($any($event.target).value)" aria-label="Language">
-                  @for (l of ['en', 'ka', 'ru']; track l) { @if (l !== d.language) { <option [value]="l">{{ i18n.t($any('lang.' + l)) }}</option> } }
-                </select>
-                <button type="button" class="button ghost" (click)="translate()">{{ i18n.t('translate.button') }}</button>
-              </div>
-            }
-          </section>
+          @if (canTranslate() || d.translationLanguage) {
+            <section class="block" aria-labelledby="tr-title">
+              <div class="about"><h2 id="tr-title">{{ i18n.t('translate.title') }}</h2><p>{{ i18n.t('translate.note') }}</p></div>
+              @if (translating()) {
+                <p role="status" class="busy">{{ i18n.t('progress.translating') }}…</p>
+              } @else if (d.translationLanguage) {
+                <label class="choice"><input type="checkbox" [checked]="d.translationStatus === 'reviewed'" (change)="markTranslationReviewed($any($event.target).checked)"> {{ i18n.t('translate.reviewed') }}</label>
+              } @else {
+                <div class="row">
+                  <app-select bare [label]="i18n.t('translate.title')" [options]="targets()" [value]="targetLanguage()" (chosen)="targetLanguage.set($event)" />
+                  <button type="button" class="button plain" (click)="translate()">{{ i18n.t('translate.button') }}</button>
+                </div>
+              }
+            </section>
+          }
 
           @if (m.status !== 'published') {
-            <form class="panel" aria-labelledby="pub-title" (submit)="publish($event)" novalidate>
-              <h2 id="pub-title">{{ i18n.t('publish.title') }}</h2>
-              <div class="field"><label for="venue">{{ i18n.t('publish.name') }}</label><input id="venue" [value]="name()" (input)="name.set($any($event.target).value)" maxlength="80"></div>
-              <div class="field"><label for="slug">{{ i18n.t('publish.slug') }}</label>
-                <div class="slug"><span class="mono">lomstack.com/menu/m/</span><input id="slug" [value]="slug()" (input)="slug.set($any($event.target).value.toLowerCase())" pattern="[a-z0-9-]+" maxlength="40" autocapitalize="off" spellcheck="false"></div>
+            <form class="block publish" aria-labelledby="pub-title" (submit)="publish($event)" novalidate>
+              <div class="form">
+                <h2 id="pub-title">{{ i18n.t('publish.title') }}</h2>
+                <div class="field"><label for="venue">{{ i18n.t('publish.name') }}</label><input id="venue" [value]="name()" (input)="name.set($any($event.target).value)" maxlength="80"></div>
+                <div class="field"><label for="slug">{{ i18n.t('publish.slug') }}</label>
+                  <div class="slug"><span>lomstack.com/menu/m/</span><input id="slug" [value]="slug()" (input)="slug.set($any($event.target).value.toLowerCase())" pattern="[a-z0-9-]+" maxlength="40" autocapitalize="off" spellcheck="false"></div>
+                </div>
+                <fieldset class="looks"><legend class="flabel">{{ i18n.t('publish.theme') }}</legend>
+                  @for (t of themes(); track t.key) {
+                    <label>
+                      <app-menu-preview [look]="t" [accent]="t.defaultAccent" [name]="name()" [sections]="d.sections" [limit]="2" />
+                      <span class="choice"><input type="radio" name="theme" [value]="t.key" [checked]="theme() === t.key" (change)="theme.set(t.key); accent.set(t.defaultAccent); checkAccent()"> {{ t.label }}</span>
+                    </label>
+                  }
+                </fieldset>
+                <div class="field colour"><label for="accent">{{ i18n.t('publish.accent') }}</label><input id="accent" type="color" [value]="accent()" (change)="accent.set($any($event.target).value); checkAccent()"></div>
+                @if (accentUsed()) { <p class="hint">{{ i18n.t('publish.adjusted', { color: accentUsed()! }) }}</p> }
+                <label class="choice sign"><input type="checkbox" [checked]="confirmed()" (change)="confirmed.set($any($event.target).checked)"> {{ i18n.t('publish.confirm') }}</label>
+                @if (openFlags() > 0) { <p class="error">{{ openFlags() === 1 ? i18n.t('publish.open1') : i18n.t('publish.open', { n: openFlags() }) }}</p> }
+                <button class="button" type="submit" [disabled]="!confirmed()">{{ i18n.t('publish.button') }}</button>
               </div>
-              <fieldset class="themes"><legend class="flabel">{{ i18n.t('publish.theme') }}</legend>
-                @for (t of themes(); track t.key) {
-                  <label class="theme" [style.background]="t.background" [style.color]="t.text"><input type="radio" name="theme" [value]="t.key" [checked]="theme() === t.key" (change)="theme.set(t.key); accent.set(t.defaultAccent); checkAccent()"> {{ t.label }}</label>
-                }
-              </fieldset>
-              <div class="field"><label for="accent">{{ i18n.t('publish.accent') }}</label><input id="accent" type="color" [value]="accent()" (change)="accent.set($any($event.target).value); checkAccent()"></div>
-              @if (accentUsed()) { <p class="hint">{{ i18n.t('publish.adjusted', { color: accentUsed()! }) }}</p> }
-              @if (openFlags() > 0) { <p class="notice error">{{ i18n.t('publish.open', { n: openFlags() }) }}</p> }
-              <label class="check"><input type="checkbox" [checked]="confirmed()" (change)="confirmed.set($any($event.target).checked)"> {{ i18n.t('publish.confirm') }}</label>
-              <button class="button" type="submit" [disabled]="!confirmed()">{{ i18n.t('publish.button') }}</button>
+              @if (look(); as t) {
+                <figure class="phone">
+                  <figcaption>{{ i18n.t('publish.preview') }}</figcaption>
+                  <app-menu-preview [look]="t" [accent]="accentUsed() ?? accent()" [name]="name()" [sections]="d.sections" [limit]="5" />
+                </figure>
+              }
             </form>
           }
         }
       }
     }
-  } @else if (!error()) {
-    <p class="hint" aria-busy="true">…</p>
+
+    @if (!isSample) {
+      @if (m.status !== 'processing') {
+        <div class="row end">
+          @if (m.status === 'published') { <button class="button plain" type="button" (click)="unpublish()">{{ i18n.t('done.unpublish') }}</button> }
+          @if (!asking()) { <button class="button danger" type="button" (click)="ask()">{{ i18n.t('done.delete') }}</button> }
+          @else {
+            <section class="ask" role="group" aria-labelledby="del-title" aria-describedby="del-text" tabindex="-1" (keydown.escape)="asking.set(false)">
+              <h2 id="del-title">{{ i18n.t('delete.title') }}</h2>
+              <p id="del-text">{{ i18n.t('delete.text') }}</p>
+              <div class="row"><button class="button danger solid yes" type="button" (click)="remove()">{{ i18n.t('done.delete') }}</button><button class="button plain" type="button" (click)="asking.set(false)">{{ i18n.t('delete.keep') }}</button></div>
+            </section>
+          }
+        </div>
+      }
+    }
+  } @else if (error()) {
+    <p class="error alert" role="alert">{{ error() }}</p>
+  } @else {
+    <div class="split" aria-busy="true"><div class="sheet wait"></div><div class="lines wait"></div></div>
   }
 </div>

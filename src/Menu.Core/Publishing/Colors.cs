@@ -6,9 +6,9 @@ public sealed record Theme(string Key, string Label, string Background, string S
 
 public static class Themes
 {
-    public static readonly Theme Paper = new("paper", "Paper", "#faf7f0", "#ffffff", "#1d1b16", "#5c574c", "#e6dfd0", "#9a3412");
-    public static readonly Theme Slate = new("slate", "Slate", "#14171c", "#1c2027", "#f2f0ea", "#b5b9c2", "#2c313a", "#f0b45a");
-    public static readonly Theme Garden = new("garden", "Garden", "#f1f5ee", "#ffffff", "#17241b", "#4f5f53", "#d5e0d3", "#2f6b3f");
+    public static readonly Theme Paper = new("paper", "Paper", "#ffffff", "#f4f3ef", "#1b1a17", "#5a564d", "#d9d5ca", "#9a3412");
+    public static readonly Theme Slate = new("slate", "Slate", "#15181d", "#1f242c", "#f4f2ec", "#b7bbc4", "#363c47", "#f0b45a");
+    public static readonly Theme Garden = new("garden", "Garden", "#dcebd6", "#f6faf3", "#14261a", "#465749", "#bfd3b9", "#2f6b3f");
 
     public static readonly IReadOnlyList<Theme> All = [Paper, Slate, Garden];
 

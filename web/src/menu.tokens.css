@@ -1,0 +1,19 @@
+:root {
+  --m-ink: #24135f;
+  --m-ink-deep: #180b45;
+  --m-ink-soft: #574c80;
+  --m-copy: #ffe26a;
+  --m-copy-deep: #f4cc33;
+  --m-copy-line: #8a7324;
+  --m-paper: #ffffff;
+  --m-table: #eae8f2;
+  --m-line: #c9c4dc;
+  --m-line-strong: #7a71a0;
+  --m-pencil: #b80d29;
+  --m-ok: #0d6446;
+  --m-focus: #1757d6;
+  --m-font: "Instrument Sans Variable", "Instrument Sans Fallback", "Noto Sans Georgian Variable", system-ui, sans-serif;
+  --m-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --m-shadow: 0 1px 0 rgb(36 19 95 / 0.12), 0 14px 30px -18px rgb(36 19 95 / 0.45);
+  color-scheme: light;
+}

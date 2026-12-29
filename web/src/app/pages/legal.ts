@@ -4,14 +4,14 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   selector: 'app-privacy',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <article class="wrap-narrow page prose">
-      <p class="label">Privacy notice · last updated 22 December 2026</p>
+    <article class="reading prose">
       <h1>Privacy</h1>
-      <p>LomStack Menu is run by LomStack, a design and software studio in Tbilisi, Georgia. Contact: <a href="mailto:hello@lomstack.com">hello@lomstack.com</a>.</p>
+      <p class="hint">Last updated 29 December 2026</p>
+      <p>LomStack Menu is run by LomStack, a design and software studio in Tbilisi, Georgia. Contact: <a href="mailto:info@lomstack.com">info@lomstack.com</a>.</p>
       <h2>For venues using Menu</h2>
       <ul>
         <li><strong>Your uploaded file</strong> is stored to read it and to show it beside the result. It is deleted automatically after 7 days.</li>
-        <li><strong>The text read from it</strong> is sent to Cloudflare Workers AI to sort dishes and prices, and kept with your menu so prices can be checked against it.</li>
+        <li><strong>The text read from it</strong> is sorted into dishes and prices on our own server, and kept with your menu so prices can be checked against it. It isn't sent to any outside service.</li>
         <li><strong>Your menu</strong> is kept until you delete it. Menus that are never published are deleted after 30 days.</li>
         <li>There are no accounts. Your private edit link is the only key; we store only a scrambled form of it and can't recover it.</li>
         <li>Your IP address is used in memory to limit uploads per hour. It is not stored in our database or server logs.</li>
@@ -25,7 +25,6 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
       <p>You can delete your menu and files at any time from your edit link. For anything else, write to us; we reply within five working days.</p>
     </article>
   `,
-  styles: `.page { padding-block: 3rem 1rem; } h1 { font-size: var(--ls-step-3); }`,
 })
 export class PrivacyPage {}
 
@@ -33,9 +32,9 @@ export class PrivacyPage {}
   selector: 'app-terms',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <article class="wrap-narrow page prose">
-      <p class="label">Terms · last updated 22 December 2026</p>
+    <article class="reading prose">
       <h1>Terms of use</h1>
+      <p class="hint">Last updated 22 December 2026</p>
       <ul>
         <li>Menu is a free beta with a daily limit and no guarantee of availability.</li>
         <li>Only upload menus you have the right to publish. Don't use another venue's name or menu.</li>
@@ -46,6 +45,5 @@ export class PrivacyPage {}
       </ul>
     </article>
   `,
-  styles: `.page { padding-block: 3rem 1rem; } h1 { font-size: var(--ls-step-3); }`,
 })
 export class TermsPage {}

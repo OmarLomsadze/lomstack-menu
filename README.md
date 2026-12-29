@@ -2,7 +2,7 @@ LomStack's own product.
 
 # LomStack Menu
 
-Upload a PDF or a photo of a menu. Get a fast, accessible menu page and a QR code. AI reads the menu; the owner checks every line before it goes live. Free beta at [lomstack.com/menu](https://lomstack.com/menu).
+Upload a PDF or a photo of a menu. Get a fast, accessible menu page and a QR code. It reads the menu, and the owner checks every line before it goes live. Free beta at [lomstack.com/menu](https://lomstack.com/menu).
 
 ![The sample review screen beside the original PDF, then the published menu page](docs/media/menu-20s.gif)
 
@@ -31,6 +31,12 @@ Angular editor ──► Menu.Api (.NET 10) ── INSERT job, NOTIFY ──► 
                                                                                     └─ SourceCheck: prices and names against the original
 ```
 
+## Design
+
+Kitchens write orders on carbon pads: the white sheet is the original, the yellow one is the copy. The editor works the same way. White is always the venue's own file and yellow is always what we read from it, side by side while the owner checks. Prices that need a look are circled in red. On a phone the original stays pinned above the lines.
+
+The diner's page belongs to the venue, not to us. It has three looks (Paper, Slate, Garden) that differ in layout and type as well as colour, all from system fonts, with no script and nothing to download. The editor uses Instrument Sans and Noto Sans Georgian, self-hosted, both condensed for headings so long Georgian words fit a phone.
+
 ## Decisions
 
 - [ADR 1: OCR on our own server, only text to the model](docs/adr/0001-ocr-here-text-to-the-model.md)
@@ -46,8 +52,8 @@ Taken on 22 December 2026 on a development machine with the stack in Docker.
 | Test set, offline parser | 97 of 108 items right (name and price), 89.8%: English 96.1%, Georgian 83.8%, Russian 85.0%. 14 of 20 menus needed no edits | `worker score`, 20 self-made menus: 7 text PDFs, 7 scans, 6 photos |
 | Test set, Workers AI | not measured yet: needs the founder's Cloudflare token | same command with `CF_*` set |
 | Hidden instructions | 2 of 2 had no effect (offline parser; the AI run is the test that matters) | same run |
-| Public menu page | about 4 KB, 1 request, LCP 0.22–0.23 s, 0 axe violations | `tests/Budgets`, throttled phone profile |
-| Editor pages | LCP 1.28–2.18 s, CLS 0–0.014, 0 axe violations on 5 pages | `tests/Budgets` |
+| Public menu page | about 4 KB, 1 request, LCP 0.23–0.48 s, 0 axe violations | `tests/Budgets`, throttled phone profile |
+| Editor pages | LCP 1.45–2.36 s, CLS 0.000, 0 axe violations on 5 pages | `tests/Budgets` |
 | Time to review screen | 0.4–0.7 s for one page, 3.2 s for five photos with OCR | worker log |
 | Worker memory | 189 MiB peak while OCR-ing five photos | `docker stats` |
 | Tests | 35 | xUnit |
@@ -69,6 +75,6 @@ The first budget run missed: the brand link's accessible name didn't include its
 
 ## Licence
 
-AGPL-3.0 for the code (see LICENSE). The LomStack and LomStack Menu names, logo and design are not covered.
+AGPL-3.0 for the code (see LICENSE). Fonts: Instrument Sans and Noto Sans Georgian, both under the SIL Open Font License 1.1, installed from the `@fontsource-variable` packages. The LomStack and LomStack Menu names, logo and design are not covered.
 
 Built by LomStack, a design and software studio in Tbilisi.

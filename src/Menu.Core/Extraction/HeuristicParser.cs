@@ -59,9 +59,9 @@ public static partial class HeuristicParser
                 pendingName = null;
             }
 
-            if (last is not null && last.Description is null && line.Length > 12 && char.IsLower(line[0]))
+            if (last is not null && LooksLikeDescription(line))
             {
-                last.Description = line;
+                last.Description = last.Description is null ? line : $"{last.Description} {line}";
                 continue;
             }
 
@@ -100,6 +100,29 @@ public static partial class HeuristicParser
     {
         section = new MenuSection { Title = title.Trim(':', ' ') };
         document.Sections.Add(section);
+    }
+
+    private static bool LooksLikeDescription(string line)
+    {
+        if (SourceCheck.IsSuspicious(line))
+        {
+            return false;
+        }
+
+        var words = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var list = words.Length >= 3 && line.Contains(',');
+        if (line[0] is >= 'ა' and <= 'ჿ')
+        {
+            return list || words.Length >= 5;
+        }
+
+        if (char.IsLower(line[0]))
+        {
+            return line.Length > 12;
+        }
+
+        var lowercase = words.Skip(1).Count(w => char.IsLower(w[0]));
+        return line.StartsWith("With ", StringComparison.Ordinal) || (lowercase * 2 >= words.Length - 1 && (list || words.Length >= 4));
     }
 
     private static bool LooksLikeNoise(string name) =>

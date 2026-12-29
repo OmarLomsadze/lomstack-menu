@@ -1,12 +1,15 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Api, ApiError, MenuDocument, MenuItem, OwnerMenu, Theme } from '../core/api';
+import { Api, ApiError, MenuDocument, MenuItem, ModelInfo, OwnerMenu, Theme } from '../core/api';
 import { I18n, I18nKey } from '../core/i18n';
 import { Live } from '../core/live';
+import { Select } from '../shared/select';
+import { MenuPreview } from './menu-preview';
 
 @Component({
   selector: 'app-editor',
-  imports: [RouterLink],
+  imports: [RouterLink, MenuPreview, NgTemplateOutlet, Select],
   providers: [Live],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './editor.html',
@@ -35,6 +38,9 @@ export class EditorPage {
   protected readonly dirty = signal(false);
   protected readonly copied = signal(false);
   protected readonly deleted = signal(false);
+  protected readonly asking = signal(false);
+  protected readonly tagsOpen = signal('');
+  protected readonly originalHidden = signal(false);
 
   protected readonly name = signal('');
   protected readonly slug = signal('');
@@ -42,7 +48,9 @@ export class EditorPage {
   protected readonly accent = signal('#9a3412');
   protected readonly accentUsed = signal<string | null>(null);
   protected readonly confirmed = signal(false);
+  protected readonly canTranslate = signal(false);
   protected readonly targetLanguage = signal('en');
+  protected readonly targets = computed(() => ['en', 'ka', 'ru'].filter((l) => l !== this.draft()?.language).map((l) => ({ value: l, label: this.i18n.t(`lang.${l}` as I18nKey) })));
 
   protected readonly readOnly = computed(() => this.isSample || this.menu()?.status === 'taken_down');
   protected readonly openFlags = computed(() => (this.draft()?.sections ?? []).flatMap((s) => s.items).filter((i) => this.needsLook(i)).length);
@@ -51,9 +59,12 @@ export class EditorPage {
   protected readonly stageKey = computed(() => `progress.${this.menu()?.job?.stage ?? 'queued'}` as I18nKey);
   protected readonly translating = computed(() => this.menu()?.job?.kind === 'translate' && (this.menu()?.job?.status === 'queued' || this.menu()?.job?.status === 'running'));
 
+  protected readonly look = computed(() => this.themes().find((t) => t.key === this.theme()) ?? null);
+
   constructor() {
     void this.load(true);
     void this.api.call<Theme[]>('GET', 'api/themes').then((t) => this.themes.set(t)).catch(() => undefined);
+    if (!this.isSample) void this.api.call<ModelInfo>('GET', 'api/model').then((m) => this.canTranslate.set(m.model !== 'offline-heuristic')).catch(() => undefined);
     const timer = setInterval(() => {
       const m = this.menu();
       if (m && (m.status === 'processing' || this.translating())) void this.load(false);
@@ -79,6 +90,7 @@ export class EditorPage {
         this.theme.set(menu.theme);
         this.accent.set(menu.accent);
         this.targetLanguage.set(menu.language === 'en' ? 'ka' : 'en');
+        if (menu.draft && !this.isSample) void this.checkAccent();
       }
       if (first && menu.status === 'processing') void this.live.watch(menu.id, () => void this.load(false));
       if (menu.pageCount > 0 && !menu.filesDeleted && (first || wasProcessing || !this.pageUrl())) await this.showPage(this.page());
@@ -103,6 +115,17 @@ export class EditorPage {
 
   protected needsLook(item: MenuItem): boolean {
     return item.flags.some((f) => f === 'price_not_in_source' || f === 'no_price' || f === 'suspicious_text');
+  }
+
+  protected priceFlagged(item: MenuItem): boolean {
+    return item.flags.some((f) => f === 'price_not_in_source' || f === 'no_price');
+  }
+
+  protected nextFlag(): void {
+    const marked = Array.from(document.querySelectorAll<HTMLInputElement>('.item.flagged .price input'));
+    const next = marked.find((el) => document.activeElement && !!(document.activeElement.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)) ?? marked[0];
+    next?.focus({ preventScroll: true });
+    next?.scrollIntoView({ block: 'center' });
   }
 
   protected flagLabel(flag: string): string {
@@ -136,6 +159,7 @@ export class EditorPage {
   addSection(): void { this.mutate((d) => d.sections.push({ title: this.i18n.t('review.section'), items: [{ name: '', price: null, allergens: [], dietary: [], flags: ['no_price'] }] })); }
 
   async save(): Promise<boolean> {
+    this.error.set('');
     try {
       const doc = { ...this.draft()!, name: this.name() };
       const menu = await this.api.call<OwnerMenu>('PUT', `api/menus/${this.id}/draft`, doc, this.token);
@@ -165,8 +189,9 @@ export class EditorPage {
   }
 
   async checkAccent(): Promise<void> {
-    const result = await this.api.call<{ used: string; changed: boolean }>('GET', `api/colors/check?accent=${encodeURIComponent(this.accent())}&theme=${this.theme()}`);
-    this.accentUsed.set(result.changed ? result.used : null);
+    this.accentUsed.set(null);
+    const result = await this.api.call<{ used: string; changed: boolean }>('GET', `api/colors/check?accent=${encodeURIComponent(this.accent())}&theme=${this.theme()}`).catch(() => null);
+    this.accentUsed.set(result?.changed ? result.used : null);
   }
 
   async publish(event: Event): Promise<void> {
@@ -181,15 +206,34 @@ export class EditorPage {
     }
   }
 
+  protected ask(): void {
+    this.asking.set(true);
+    setTimeout(() => document.querySelector<HTMLElement>('.ask')?.focus());
+  }
+
   async unpublish(): Promise<void> {
-    await this.api.call('POST', `api/menus/${this.id}/unpublish`, {}, this.token);
-    await this.load(false);
+    await this.attempt(async () => {
+      await this.api.call('POST', `api/menus/${this.id}/unpublish`, {}, this.token);
+      await this.load(false);
+    });
   }
 
   async remove(): Promise<void> {
-    await this.api.call('DELETE', `api/menus/${this.id}`, undefined, this.token);
-    this.deleted.set(true);
-    this.menu.set(null);
+    await this.attempt(async () => {
+      await this.api.call('DELETE', `api/menus/${this.id}`, undefined, this.token);
+      this.deleted.set(true);
+      this.menu.set(null);
+    });
+    this.asking.set(false);
+  }
+
+  private async attempt(action: () => Promise<void>): Promise<void> {
+    this.error.set('');
+    try {
+      await action();
+    } catch (error) {
+      this.error.set(error instanceof ApiError && error.message ? error.message : this.i18n.t('error.generic'));
+    }
   }
 
   protected absolute(path: string | null): string {
